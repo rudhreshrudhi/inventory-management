@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InventoryPro — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- TARGETING RETICLE -->
+<div id="ret">
+  <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+    <circle class="rr" cx="20" cy="20" r="16" stroke-dasharray="10 4"/>
+    <circle class="rr" cx="20" cy="20" r="10" stroke-width="0.5" opacity="0.4"/>
+    <line class="rc" x1="20" y1="2" x2="20" y2="10"/>
+    <line class="rc" x1="20" y1="30" x2="20" y2="38"/>
+    <line class="rc" x1="2" y1="20" x2="10" y2="20"/>
+    <line class="rc" x1="30" y1="20" x2="38" y2="20"/>
+    <line class="rc" x1="13" y1="13" x2="15" y2="15" stroke-width="1"/>
+    <line class="rc" x1="27" y1="13" x2="25" y2="15" stroke-width="1"/>
+    <line class="rc" x1="13" y1="27" x2="15" y2="25" stroke-width="1"/>
+    <line class="rc" x1="27" y1="27" x2="25" y2="25" stroke-width="1"/>
+    <circle class="rd" cx="20" cy="20" r="1.8"/>
+  </svg>
+</div>
+
+<canvas id="cv"></canvas>
+
+<!-- ════════ LOGIN SCREEN ════════ -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="l-card">
+      <div class="l-logo">
+        <div class="l-logo-icon"><span>IP</span></div>
+        <div class="l-title">INVENTORY PRO</div>
+        <div class="l-sub">Secure Access Portal · v2.0</div>
+      </div>
+      <div class="l-form" style="padding-bottom:2rem">
+        <div class="l-hint">Demo credentials below ↓ &nbsp;|&nbsp; Default: <span>admin / admin123</span></div>
+
+        <!-- Role Selector -->
+        <div style="font-family:var(--font-m);font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px">Select Role</div>
+        <div class="role-row" id="roleRow">
+          <button class="role-btn sel" onclick="selRole(this,'admin')">
+            Admin
+            <span class="role-badge">Full Access</span>
+          </button>
+          <button class="role-btn" onclick="selRole(this,'manager')">
+            Manager
+            <span class="role-badge">Edit + View</span>
+          </button>
+          <button class="role-btn" onclick="selRole(this,'viewer')">
+            Viewer
+            <span class="role-badge">Read Only</span>
+          </button>
+          <button class="role-btn" onclick="selRole(this,'staff')">
+            Staff
+            <span class="role-badge">Add + View</span>
+          </button>
+        </div>
+
+        <div class="fg-l">
+          <label>Username</label>
+          <input type="text" id="lUser" placeholder="Enter username" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="fg-l">
+          <label>Password</label>
+          <input type="password" id="lPass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button class="eye-btn" onclick="togglePass()" id="eyeBtn" title="Show/hide password">👁</button>
+        </div>
+
+        <button class="l-btn" id="loginBtn" onclick="doLogin()"><span>ACCESS SYSTEM →</span></button>
+        <div class="l-err" id="lErr"></div>
+
+        <!-- Demo Credentials -->
+        <div class="demo-creds">
+          <div class="demo-title">// Demo Credentials — Click to Auto-Fill</div>
+          <div class="demo-grid">
+            <div class="demo-item" onclick="fillDemo('admin','admin123','admin')">
+              <div class="demo-name">ADMIN</div>
+              <div class="demo-info">user: <span>admin</span><br>pass: <span>admin123</span></div>
+            </div>
+            <div class="demo-item" onclick="fillDemo('manager','mgr456','manager')">
+              <div class="demo-name">MANAGER</div>
+              <div class="demo-info">user: <span>manager</span><br>pass: <span>mgr456</span></div>
+            </div>
+            <div class="demo-item" onclick="fillDemo('viewer','view789','viewer')">
+              <div class="demo-name">VIEWER</div>
+              <div class="demo-info">user: <span>viewer</span><br>pass: <span>view789</span></div>
+            </div>
+            <div class="demo-item" onclick="fillDemo('staff','staff321','staff')">
+              <div class="demo-name">STAFF</div>
+              <div class="demo-info">user: <span>staff</span><br>pass: <span>staff321</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ APP SCREEN ════════ -->
+<div id="appScreen">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-brand">
+      <div class="tb-logo"><span>IP</span></div>
+      <div>
+        <div class="tb-name">INVENTORY PRO</div>
+        <div class="tb-version">// Stock Intelligence System</div>
+      </div>
+    </div>
+    <div class="tb-user">
+      <div class="session-info">
+        <div><span class="session-dot"></span>SESSION ACTIVE</div>
+        <div id="sessionTime" style="margin-top:2px">00:00:00</div>
+      </div>
+      <div class="user-badge">
+        <div class="user-avatar" id="uAvatar">A</div>
+        <div>
+          <div class="user-name" id="uName">Admin</div>
+          <div class="user-role" id="uRole">ADMIN</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="openLogout()">⏻ Logout</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <!-- HERO -->
+    <div class="hero reveal">
+      <div class="hero-eye">Enterprise · Real-Time · Production-Ready</div>
+      <h1>INVENTORY<br>PRO</h1>
+      <p class="hero-sub" id="heroWelcome">Welcome back</p>
+      <div class="hero-bar"></div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid reveal" id="kpiG">
+      <div class="kpi-card" onclick="filterByCard('all')">
+        <div class="kpi-label">Total SKUs</div>
+        <div class="kpi-num cw" id="kT">0</div>
+        <div class="kpi-hint">↗ Click to view all</div>
+        <div class="kpi-ico">📦</div>
+      </div>
+      <div class="kpi-card" onclick="filterByCard('all')">
+        <div class="kpi-label">Inventory Value</div>
+        <div class="kpi-num ca" id="kV">₹0</div>
+        <div class="kpi-hint">Total stock worth</div>
+        <div class="kpi-ico">₹</div>
+      </div>
+      <div class="kpi-card" onclick="filterByCard('low')">
+        <div class="kpi-label">Low Stock</div>
+        <div class="kpi-num co" id="kL">0</div>
+        <div class="kpi-hint">↗ Click to filter</div>
+        <div class="kpi-ico">⚠</div>
+      </div>
+      <div class="kpi-card" onclick="filterByCard('out')">
+        <div class="kpi-label">Out of Stock</div>
+        <div class="kpi-num cr" id="kO">0</div>
+        <div class="kpi-hint">↗ Click to filter</div>
+        <div class="kpi-ico">🚨</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Categories</div>
+        <div class="kpi-num cw" id="kC">0</div>
+        <div class="kpi-hint">Product segments</div>
+        <div class="kpi-ico">🏷</div>
+      </div>
+    </div>
+
+    <!-- TICKER -->
+    <div class="ticker-wrap reveal">
+      <div class="ticker" id="ticker"></div>
+    </div>
+
+    <!-- MAIN PANEL -->
+    <div class="panel reveal">
+      <div class="tabs">
+        <button class="tab on" onclick="stab('inv')">▦ Inventory</button>
+        <button class="tab" id="tabAdd" onclick="stab('add')">＋ Add Product</button>
+        <button class="tab" onclick="stab('anal')">◈ Analytics</button>
+        <button class="tab" onclick="stab('log')">≡ Activity Log</button>
+      </div>
+
+      <!-- INVENTORY TAB -->
+      <div class="tp on" id="tp-inv">
+        <div class="role-banner" id="roleBanner" style="display:none">
+          <span class="rb-icon">🔒</span>
+          <span id="roleBannerText"></span>
+        </div>
+        <div class="toolbar">
+          <div class="sb"><input type="text" id="srch" placeholder="Search products, SKU, supplier..." oninput="doF()"></div>
+          <div class="cr">
+            <select class="sel" id="catSel" onchange="doF()"><option value="">All Categories</option></select>
+            <button class="chip on" onclick="setSF(this,'all')">All</button>
+            <button class="chip" onclick="setSF(this,'ok')">In Stock</button>
+            <button class="chip" onclick="setSF(this,'low')">Low</button>
+            <button class="chip" onclick="setSF(this,'out')">Out</button>
+            <select class="sel" id="ppSel" onchange="chPP()"><option value="5">5/pg</option><option value="10" selected>10/pg</option><option value="20">20/pg</option></select>
+            <button class="exp-btn" onclick="doCSV()">⬇ CSV</button>
+          </div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th onclick="doSort('name')"><div class="thi">Product <span class="sa" id="sa-name">↕</span></div></th>
+              <th onclick="doSort('category')"><div class="thi">Category <span class="sa" id="sa-category">↕</span></div></th>
+              <th onclick="doSort('price')"><div class="thi">Price <span class="sa" id="sa-price">↕</span></div></th>
+              <th onclick="doSort('qty')"><div class="thi">Stock <span class="sa" id="sa-qty">↕</span></div></th>
+              <th onclick="doSort('value')"><div class="thi">Value <span class="sa" id="sa-value">↕</span></div></th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="tBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="emptyMsg" style="display:none"><div class="empty-g">◫</div><div class="empty-t">// No products found</div></div>
+        <div class="pag">
+          <div class="pag-info" id="pgInfo"></div>
+          <div class="pag-btns" id="pgBtns"></div>
+        </div>
+      </div>
+
+      <!-- ADD TAB -->
+      <div class="tp" id="tp-add">
+        <div id="addLockedMsg" style="display:none;text-align:center;padding:3rem 2rem">
+          <div style="font-size:3rem;opacity:0.15;margin-bottom:1rem">🔒</div>
+          <div style="font-family:var(--font-m);font-size:11px;color:var(--muted);letter-spacing:2px">// ACCESS DENIED — INSUFFICIENT PERMISSIONS</div>
+        </div>
+        <div id="addFormWrap">
+          <div style="font-family:var(--font-m);font-size:9px;letter-spacing:3px;color:var(--red);text-transform:uppercase;margin-bottom:1.5rem;display:flex;align-items:center;gap:8px">
+            <span>//</span><span>Register New Product</span>
+            <span style="flex:1;height:1px;background:linear-gradient(90deg,rgba(232,0,13,0.3),transparent)"></span>
+          </div>
+          <div class="fgrid">
+            <div class="fg full"><label>Product Name *</label><input type="text" id="fName" placeholder="e.g. Mechanical Keyboard"></div>
+            <div class="fg"><label>SKU</label><input type="text" id="fSKU" placeholder="Auto-generated if empty"></div>
+            <div class="fg"><label>Category *</label>
+              <select id="fCat"><option value="">Select category</option>
+                <option>Electronics</option><option>Clothing</option><option>Food & Beverage</option>
+                <option>Furniture</option><option>Tools</option><option>Books</option><option>Other</option>
+              </select>
+            </div>
+            <div class="fg"><label>Price (₹) *</label><input type="number" id="fPrice" placeholder="0.00" min="0" step="0.01"></div>
+            <div class="fg"><label>Quantity *</label><input type="number" id="fQty" placeholder="0" min="0"></div>
+            <div class="fg"><label>Reorder Point</label><input type="number" id="fRe" placeholder="5" min="0"></div>
+            <div class="fg"><label>Supplier</label><input type="text" id="fSup" placeholder="Supplier name"></div>
+            <div class="fg"><label>Bin / Location</label><input type="text" id="fLoc" placeholder="e.g. Rack A-3"></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn-p btn-main" onclick="addP()"><span>＋ Register Product</span></button>
+            <button class="btn-p btn-ghost" onclick="clrF()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS TAB -->
+      <div class="tp" id="tp-anal">
+        <div class="ag" id="analG"></div>
+      </div>
+
+      <!-- LOG TAB -->
+      <div class="tp" id="tp-log">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div style="font-family:var(--font-m);font-size:9px;letter-spacing:3px;color:var(--red);text-transform:uppercase">// Audit Trail</div>
+          <button class="ab ab-d" id="clrLogBtn" onclick="clrLog()">Clear Log</button>
+        </div>
+        <div class="log-l" id="logL"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="mbg" id="editM">
+  <div class="modal">
+    <div class="mh"><h3>Edit Product</h3><button class="mc" onclick="closeEdit()">✕</button></div>
+    <div class="mb2">
+      <input type="hidden" id="eId">
+      <div class="fgrid">
+        <div class="fg full"><label>Name</label><input type="text" id="eName"></div>
+        <div class="fg"><label>SKU</label><input type="text" id="eSKU"></div>
+        <div class="fg"><label>Category</label>
+          <select id="eCat"><option>Electronics</option><option>Clothing</option><option>Food & Beverage</option><option>Furniture</option><option>Tools</option><option>Books</option><option>Other</option></select>
+        </div>
+        <div class="fg"><label>Price (₹)</label><input type="number" id="ePrice" min="0" step="0.01"></div>
+        <div class="fg"><label>Quantity</label><input type="number" id="eQty" min="0"></div>
+        <div class="fg"><label>Reorder Point</label><input type="number" id="eRe" min="0"></div>
+        <div class="fg"><label>Supplier</label><input type="text" id="eSup"></div>
+        <div class="fg"><label>Bin / Location</label><input type="text" id="eLoc"></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn-p btn-main" onclick="saveE()"><span>Save Changes</span></button>
+      <button class="btn-p btn-ghost" onclick="closeEdit()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESTOCK MODAL -->
+<div class="mbg" id="rstM">
+  <div class="modal">
+    <div class="mh"><h3>Restock Product</h3><button class="mc" onclick="closeRst()">✕</button></div>
+    <div class="mb2">
+      <input type="hidden" id="rId">
+      <div style="font-family:var(--font-m);font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:1.2rem" id="rName"></div>
+      <div class="fg"><label>Units to Add</label><input type="number" id="rQty" placeholder="0" min="1"></div>
+    </div>
+    <div class="mf">
+      <button class="btn-p btn-main" onclick="doRst()"><span>▲ Add Stock</span></button>
+      <button class="btn-p btn-ghost" onclick="closeRst()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRM -->
+<div id="logoutConfirm">
+  <div class="lc-box">
+    <div class="lc-icon">⏻</div>
+    <div class="lc-title">SIGN OUT</div>
+    <div class="lc-sub">Your session will be terminated</div>
+    <div class="lc-user" id="lcUser"></div>
+    <div class="lc-btns">
+      <button class="btn-p btn-main" onclick="doLogout()"><span>Confirm Logout</span></button>
+      <button class="btn-p btn-ghost" onclick="closeLogout()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="twc" id="toastC"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
